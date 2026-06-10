@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<templates xml:space="preserve">
+    <t t-extend="sign.oca.RequestMenuPreview">
+        <t t-jquery=".o_mail_preview" t-operation="attributes">
+            <attribute name="t-att-data-partner_root_id">request.partner_root_id</attribute>
+        </t>
+        <t t-jquery=".o_activity_filter_button" t-operation="attributes">
+            <attribute name="t-att-data-partner_root_id">request.partner_root_id</attribute>
+        </t>
+    </t>
+</templates>
