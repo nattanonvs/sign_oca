@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record model="ir.ui.view" id="autoinfo_sign_oca_request_signer_search_view">
+        <field name="name">autoinfo.sign.oca.request.signer.search</field>
+        <field name="model">sign.oca.request.signer</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="request_id" />
+                <field name="partner_id" />
+                <field name="role_id" />
+                <field name="signed_on" />
+                <filter
+                    name="pending_signature"
+                    string="Pending"
+                    domain="[('signed_on', '=', False)]"
+                />
+                <group expand="0" string="Group By">
+                    <filter
+                        name="group_by_request_id"
+                        string="Request"
+                        domain="[]"
+                        context="{'group_by': 'request_id'}"
+                    />
+                    <filter
+                        name="group_by_partner_id"
+                        string="Signer"
+                        domain="[]"
+                        context="{'group_by': 'partner_id'}"
+                    />
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="sign_oca_request_signer_kanban_view">
+        <field name="name">sign.oca.request.signer.kanban (in autoinfo_sign_oca)</field>
+        <field name="model">sign.oca.request.signer</field>
+        <field name="arch" type="xml">
+            <kanban quick_create="false" default_order="id desc">
+                <field name="request_id" />
+                <field name="partner_id" />
+                <field name="role_id" />
+                <field name="signed_on" />
+                <field name="is_allow_signature" />
+                <templates>
+                    <div t-name="kanban-box" class="oe_kanban_global_click">
+                        <div class="oe_kanban_main">
+                            <div class="o_kanban_record_top">
+                                <div class="o_kanban_record_headings">
+                                    <div class="o_kanban_record_title">
+                                        <strong><field name="partner_id" /></strong>
+                                    </div>
+                                    <div class="text-muted mt4">
+                                        <field name="request_id" />
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_body">
+                                <div class="mb4">
+                                    <strong>Role:</strong>
+                                    <field name="role_id" />
+                                </div>
+                                <div t-if="record.signed_on.raw_value">
+                                    <strong>Signed On:</strong>
+                                    <field name="signed_on" />
+                                </div>
+                                <div t-if="!record.signed_on.raw_value" class="text-warning">
+                                    Pending signature
+                                </div>
+                            </div>
+                            <div class="o_kanban_record_bottom">
+                                <div class="oe_kanban_bottom_left">
+                                    <button
+                                        type="object"
+                                        name="action_preview_safe"
+                                        class="btn btn-secondary btn-sm"
+                                    >Preview</button>
+                                    <button
+                                        t-if="record.is_allow_signature.raw_value"
+                                        type="object"
+                                        name="sign"
+                                        class="btn btn-primary btn-sm"
+                                    >Sign</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+
+    <record model="ir.ui.view" id="autoinfo_sign_oca_request_signer_tree_view">
+        <field name="name">autoinfo.sign.oca.request.signer.tree</field>
+        <field name="model">sign.oca.request.signer</field>
+        <field name="arch" type="xml">
+            <tree edit="0" delete="0" create="0">
+                <field name="role_id" />
+                <field name="partner_id" />
+                <field name="request_id" />
+                <field name="create_date" string="Create On" />
+                <field name="signed_on" />
+            </tree>
+        </field>
+    </record>
+
+    <record model="ir.actions.act_window" id="autoinfo_sign_oca_request_signer_portable_action">
+        <field name="name">Requested List</field>
+        <field name="res_model">sign.oca.request.signer</field>
+        <field name="view_mode">tree,kanban,form</field>
+        <field name="search_view_id" ref="autoinfo_sign_oca_request_signer_search_view" />
+        <field name="context">{'search_default_group_by_request_id': 1}</field>
+        <field name="domain">[]</field>
+    </record>
+
+    <record model="ir.actions.act_window.view" id="autoinfo_sign_oca_request_signer_tree_action_view">
+        <field name="sequence" eval="1" />
+        <field name="view_mode">tree</field>
+        <field name="view_id" ref="autoinfo_sign_oca_request_signer_tree_view" />
+        <field name="act_window_id" ref="autoinfo_sign_oca_request_signer_portable_action" />
+    </record>
+
+    <record model="ir.actions.act_window.view" id="autoinfo_sign_oca_request_signer_kanban_action_view">
+        <field name="sequence" eval="2" />
+        <field name="view_mode">kanban</field>
+        <field name="view_id" ref="sign_oca_request_signer_kanban_view" />
+        <field name="act_window_id" ref="autoinfo_sign_oca_request_signer_portable_action" />
+    </record>
+
+    <record model="ir.actions.act_window.view" id="autoinfo_sign_oca_request_signer_form_action_view">
+        <field name="sequence" eval="3" />
+        <field name="view_mode">form</field>
+        <field name="view_id" ref="sign_oca.sign_oca_request_signer_form_view" />
+        <field name="act_window_id" ref="autoinfo_sign_oca_request_signer_portable_action" />
+    </record>
+
+    <record model="ir.ui.menu" id="autoinfo_sign_oca_request_signer_menu">
+        <field name="name">Requested List</field>
+        <field name="parent_id" ref="sign_oca.sign_oca_request_menu" />
+        <field name="action" ref="autoinfo_sign_oca_request_signer_portable_action" />
+        <field name="sequence" eval="35" />
+    </record>
+
+    <record model="ir.actions.act_window" id="sign_oca.sign_oca_request_signer_act_window">
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="sign_oca.sign_oca_request_act_window">
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+
+    <record model="ir.actions.act_window" id="sign_oca.sign_oca_request_template_act_window">
+        <field name="view_mode">tree,kanban,form</field>
+    </record>
+</odoo>

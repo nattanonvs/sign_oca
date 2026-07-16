@@ -26,6 +26,7 @@ odoo.define("autoinfo_sign_oca.systray_patch", function (require) {
                 res_model: "sign.oca.request.signer",
                 views: [
                     [false, "list"],
+                    [false, "kanban"],
                     [false, "form"],
                 ],
                 search_view_id: [false],

@@ -19,6 +19,22 @@ class SignOcaRequest(models.Model):
 class SignOcaRequestSigner(models.Model):
     _inherit = "sign.oca.request.signer"
 
+    def _register_hook(self):
+        result = super()._register_hook()
+        from odoo.addons.autoinfo_sign_oca.hooks import sync_requested_list_menu
+
+        sync_requested_list_menu(self.env)
+        return result
+
+    def action_preview_safe(self):
+        self.ensure_one()
+        access_token = self.sudo()._portal_ensure_token()
+        return {
+            "type": "ir.actions.act_url",
+            "target": "new",
+            "url": "/sign_oca/document/%s/%s" % (self.id, access_token),
+        }
+
     def action_sign(self, items, access_token=False):
         result = super().action_sign(items, access_token=access_token)
         for signer in self:

@@ -1,6 +1,49 @@
 from odoo import SUPERUSER_ID, api
 
 
+def sync_requested_list_menu(env):
+    request_menu = env.ref("sign_oca.sign_oca_request_menu", raise_if_not_found=False)
+    autoinfo_menu = env.ref(
+        "autoinfo_sign_oca.autoinfo_sign_oca_request_signer_menu",
+        raise_if_not_found=False,
+    )
+    portable_action = env.ref(
+        "autoinfo_sign_oca.autoinfo_sign_oca_request_signer_portable_action",
+        raise_if_not_found=False,
+    )
+    if not request_menu or not autoinfo_menu or not portable_action:
+        return
+
+    autoinfo_menu.write(
+        {
+            "name": "Requested List",
+            "parent_id": request_menu.id,
+            "action": "ir.actions.act_window,%s" % portable_action.id,
+            "active": True,
+        }
+    )
+
+    duplicate_menus = env["ir.ui.menu"]
+    for menu in request_menu.child_id:
+        if menu.id == autoinfo_menu.id or not menu.action:
+            continue
+        if menu.action._name != "ir.actions.act_window":
+            continue
+        if menu.action.res_model != "sign.oca.request.signer":
+            continue
+        if (menu.name or "").strip() not in ("Requested List", "Requested List Legacy"):
+            continue
+        if menu.action == portable_action:
+            continue
+        if menu.action == env.ref(
+            "sign_oca.sign_oca_request_signer_act_window",
+            raise_if_not_found=False,
+        ):
+            duplicate_menus |= menu
+    if duplicate_menus:
+        duplicate_menus.write({"active": False})
+
+
 def post_init_hook(cr, registry):
     env = api.Environment(cr, SUPERUSER_ID, {})
     cr.execute(
@@ -34,4 +77,5 @@ def post_init_hook(cr, registry):
           AND r.record_ref != ''
         """
     )
+    sync_requested_list_menu(env)
     env.cr.commit()
